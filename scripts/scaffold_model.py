@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Scaffold a new parametric 3D model workspace under models/<name>/."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import sys
+
+SPECS_TEMPLATE = """# {title} — Engineering Specifications
+
+## Reference Inputs
+- **Photos**: Place reference images (with ruler/caliper scale) in `photos/`
+- **Target Printer**: Creality Ender 3 v2 (220 x 220 x 250 mm, 0.4 mm nozzle)
+- **Material**: PETG / PLA (update if TPU)
+
+## Measured Dimensions (mm)
+| Feature | Measured (mm) | Tolerance / Clearance (mm) | Notes |
+| --- | --- | --- | --- |
+| Overall X (width) | TBD | +/- 0.2 | |
+| Overall Y (depth) | TBD | +/- 0.2 | |
+| Overall Z (height) | TBD | +/- 0.2 | |
+
+## Printability & Design Constraints
+- Minimum wall thickness: >= 1.2 mm (3 perimeters at 0.4 mm nozzle)
+- Maximum unsupported overhang: <= 45 deg (use chamfers/bridges where needed)
+- Bed contact: Flat base resting on Z = 0.0 mm
+- Fastener / mating clearances: +0.3 mm slip fit, +0.15 mm press fit
+
+## Verification Checklist
+- [ ] `stl_validate.py` passes (watertight, manifold, fits 220x220x250 mm, Z=0 grounded)
+- [ ] Multi-angle render sheet inspected against reference photos
+- [ ] Tolerance test coupon printed (if mating to existing hardware)
+"""
+
+BUILD123D_TEMPLATE = '''"""Parametric CAD model for {name} using Build123d."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from build123d import Align, Box, BuildPart, export_step, export_stl
+
+# --- Parameters (mm) ---
+WIDTH_MM = 40.0
+DEPTH_MM = 30.0
+HEIGHT_MM = 10.0
+
+
+def build_part():
+    with BuildPart() as part:
+        Box(WIDTH_MM, DEPTH_MM, HEIGHT_MM, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return part.part
+
+
+if __name__ == "__main__":
+    out_dir = Path(__file__).resolve().parent / "build"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    solid = build_part()
+    stl_path = out_dir / "{name}.stl"
+    step_path = out_dir / "{name}.step"
+    export_stl(solid, str(stl_path))
+    export_step(solid, str(step_path))
+    print(f"Exported {{stl_path}} and {{step_path}}")
+'''
+
+OPENSCAD_TEMPLATE = """// Parametric OpenSCAD model for {name}
+// Units: millimeters
+
+$fn = 64;
+
+width_mm = 40.0;
+depth_mm = 30.0;
+height_mm = 10.0;
+
+module {module_name}() {{
+    translate([-width_mm / 2, -depth_mm / 2, 0])
+        cube([width_mm, depth_mm, height_mm]);
+}}
+
+{module_name}();
+"""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Scaffold a new model folder under models/<name>/.")
+    parser.add_argument("name", help="Slug name for the part (e.g. varroa-entrance-v1)")
+    parser.add_argument(
+        "--cad",
+        choices=["openscad", "build123d"],
+        default="openscad",
+        help="Primary CAD generator template (default: openscad)",
+    )
+    parser.add_argument(
+        "--out-root",
+        type=Path,
+        default=None,
+        help="Override parent directory (defaults to <repo>/models)",
+    )
+    args = parser.parse_args()
+
+    slug = args.name.strip().lower().replace(" ", "-")
+    module_name = slug.replace("-", "_")
+    repo_root = Path(__file__).resolve().parent.parent
+    base_dir = args.out_root if args.out_root is not None else (repo_root / "models")
+    part_dir = base_dir / slug
+
+    if part_dir.exists():
+        print(f"ERROR: Model directory already exists: {part_dir}", file=sys.stderr)
+        return 1
+
+    for sub in ("photos", "renders", "build"):
+        (part_dir / sub).mkdir(parents=True, exist_ok=True)
+        (part_dir / sub / ".gitkeep").touch()
+
+    (part_dir / "specs.md").write_text(
+        SPECS_TEMPLATE.format(title=slug), encoding="utf-8"
+    )
+
+    if args.cad == "build123d":
+        (part_dir / "design.py").write_text(
+            BUILD123D_TEMPLATE.format(name=slug), encoding="utf-8"
+        )
+    else:
+        (part_dir / "design.scad").write_text(
+            OPENSCAD_TEMPLATE.format(name=slug, module_name=module_name), encoding="utf-8"
+        )
+
+    print(f"Created model workspace: {part_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
