@@ -34,6 +34,8 @@ Managed models live in `models/<slug>/` with specs, parametric source, README, a
 | [queen-mailing-cage](./models/queen-mailing-cage/README.md) | ready | Benton 3-hole replica |
 | [queen-cage-1-0](./models/queen-cage-1-0/README.md) | ready | barred intro cage |
 | [wire-shelf-hook](./models/wire-shelf-hook/README.md) | ready | flat-print hook |
+| [vent](./models/vent/README.md) | ready | 180 + 130 sizes |
+| [all-in-one-frame](./models/all-in-one-frame/README.md) | ready | needs owner check |
 | Bee / Bee1 | candidate | unidentified pair |
 | Bee_Entrance | candidate | entrance part |
 | Flugloch-Regler | candidate | stub SCAD only |
@@ -43,5 +45,5 @@ Managed models live in `models/<slug>/` with specs, parametric source, README, a
 | queencellcage-v3 | candidate | spiked cell cage |
 | DurchlaufKäfig-v2 | candidate | transit cage + lid |
 | CE3-Bee-Entrance | broken | 0-byte 3MF |
-| root SCAD pairs (9) | legacy + source | migrate later |
+| root SCAD pairs (6) | legacy + source | migrate later |
 | zips / gcode / 3MF | reference | downloads, slices |
