@@ -108,6 +108,10 @@ class TestWorkflowCore(unittest.TestCase):
                 self.assertTrue((scad_dir / sub).is_dir())
             self.assertTrue((scad_dir / "specs.md").is_file())
             self.assertTrue((scad_dir / "design.scad").is_file())
+            readme = (scad_dir / "README.md").read_text(encoding="utf-8")
+            self.assertIn("## Files", readme)
+            self.assertIn("## AI Provenance", readme)
+            self.assertIn("## References", readme)
             self.assertFalse((scad_dir / "design.py").exists())
 
             # Duplicate scaffold should fail cleanly
@@ -143,6 +147,7 @@ class TestWorkflowCore(unittest.TestCase):
             self.assertEqual(proc2.returncode, 0, proc2.stderr)
             py_dir = out_root / "test-part-py"
             self.assertTrue((py_dir / "design.py").is_file())
+            self.assertTrue((py_dir / "README.md").is_file())
             self.assertFalse((py_dir / "design.scad").exists())
 
     def test_example_fixture_has_photo_specs_and_cad(self) -> None:
@@ -163,6 +168,11 @@ class TestWorkflowCore(unittest.TestCase):
 
         py_src = (FIXTURE_DIR / "design.py").read_text(encoding="utf-8")
         self.assertIn("LENGTH_MM = 60.0", py_src)
+
+        fixture_readme = (FIXTURE_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("## Files", fixture_readme)
+        self.assertIn("## AI Provenance", fixture_readme)
+        self.assertIn("## References", fixture_readme)
 
     def test_reference_photo_discovery_from_build_and_design_paths(self) -> None:
         sys.path.insert(0, str(SCRIPTS_DIR))

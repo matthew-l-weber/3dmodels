@@ -33,6 +33,29 @@ SPECS_TEMPLATE = """# {title} — Engineering Specifications
 - [ ] Tolerance test coupon printed (if mating to existing hardware)
 """
 
+README_TEMPLATE = """# {title}
+
+> One-paragraph overview: what this part is, what it mates with, and how it prints. (Fill in during intake.)
+
+## Files
+- [specs.md](./specs.md) — measured dimensions, tolerances, material, print orientation
+- [{cad_source}](./{cad_source}) — parametric CAD source (all dimensions in mm)
+- [photos/](./photos/) — reference pictures
+- [renders/](./renders/) — multi-angle previews and contact sheet
+- [build/](./build/) — exported `.stl` / `.step` / `.3mf`
+
+## Verified Results
+- Bounding dimensions (X x Y x Z mm): TBD
+- Validation: TBD (`printable: true`, watertight, Z=0 grounded)
+
+## AI Provenance
+- Designed with: TBD (assistant/model identity)
+- Date: TBD
+
+## References
+- TBD (product pages, datasheets, local reference STLs/photos with measured dimensions)
+"""
+
 BUILD123D_TEMPLATE = '''"""Parametric CAD model for {name} using Build123d."""
 
 from __future__ import annotations
@@ -114,6 +137,11 @@ def main() -> int:
 
     (part_dir / "specs.md").write_text(
         SPECS_TEMPLATE.format(title=slug), encoding="utf-8"
+    )
+
+    cad_source = "design.py" if args.cad == "build123d" else "design.scad"
+    (part_dir / "README.md").write_text(
+        README_TEMPLATE.format(title=slug, cad_source=cad_source), encoding="utf-8"
     )
 
     if args.cad == "build123d":

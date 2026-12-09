@@ -35,6 +35,7 @@ Turn reference photos, measurements, and functional requirements into watertight
    - Watch for **perspective foreshortening**: prefer orthogonal views (top-down, side-on) for estimating unmeasured ratios; always trust explicit caliper measurements over pixel ratios.
    - Ask concise clarifying questions if critical mating dimensions, wall thicknesses, or material (PLA vs. PETG vs. TPU) are missing.
 3. Record all dimensions, clearances, and print constraints in `models/<part-name>/specs.md` before writing CAD code.
+4. Start `models/<part-name>/README.md` (created by the scaffold): one-paragraph overview, markdown links to `specs.md`, the CAD source, `photos/`, and expected `build/` outputs, plus a **References** list of every product page, datasheet, and local STL/photo used for dimensions.
 
 For FDM clearances, wall rules, overhang tricks, and outdoor/beekeeping material tips, read [fdm-design-rules.md](./references/fdm-design-rules.md).
 
@@ -96,3 +97,4 @@ Once validation and visual review pass, summarize for the user:
 - Verified bounding dimensions (`X x Y x Z mm`) and component/watertight status.
 - Recommended Ender 3 v2 slicer settings (orientation, layer height, wall count, infill, supports yes/no, material).
 - Whether a small tolerance test coupon should be printed first.
+- Finalize `models/<part-name>/README.md`: verified bounding dimensions, output file links, recommended slicer settings, an **AI provenance** line (assistant/model identity + date), and the full **References** list. Never ship a model without a completed README.

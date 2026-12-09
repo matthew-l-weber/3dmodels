@@ -26,9 +26,13 @@
 ## Repository Layout & Conventions
 - **Preserve legacy root files**: Do not move or overwrite existing `.scad`, `.stl`, `.3mf`, or `.gcode` files at the repository root unless explicitly requested.
 - **New models** belong in `models/<part-name>/` (scaffold with `make new NAME=<part-name> [CAD=openscad|build123d]`):
+  - `README.md` — Model overview with markdown links to all files, AI provenance, and resource references
   - `photos/` — Reference pictures (ideally with ruler/calipers in frame)
   - `specs.md` — Measured dimensions, tolerances, material, and print orientation
   - `design.py` or `design.scad` — Parametric CAD source (all key dimensions as top-level variables in mm)
   - `renders/` — Multi-angle PNG previews and `*_sheet.png`
   - `build/` — Exported `.stl`, `.step`, and `.3mf` outputs
 - For full step-by-step intake, photo-to-CAD translation, and visual critique instructions, load the `cad-to-stl` skill in `.agents/skills/cad-to-stl/SKILL.md`.
+
+## Code Map
+- `tests` — automated tests
