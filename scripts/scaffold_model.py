@@ -131,7 +131,7 @@ def main() -> int:
         print(f"ERROR: Model directory already exists: {part_dir}", file=sys.stderr)
         return 1
 
-    for sub in ("photos", "renders", "build"):
+    for sub in ("photos", "renders", "build", "reference"):
         (part_dir / sub).mkdir(parents=True, exist_ok=True)
         (part_dir / sub / ".gitkeep").touch()
 

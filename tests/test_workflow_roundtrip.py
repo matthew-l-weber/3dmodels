@@ -104,7 +104,7 @@ class TestWorkflowCore(unittest.TestCase):
             )
             self.assertEqual(proc1.returncode, 0, proc1.stderr)
             scad_dir = out_root / "test-part-scad"
-            for sub in ("photos", "renders", "build"):
+            for sub in ("photos", "renders", "build", "reference"):
                 self.assertTrue((scad_dir / sub).is_dir())
             self.assertTrue((scad_dir / "specs.md").is_file())
             self.assertTrue((scad_dir / "design.scad").is_file())

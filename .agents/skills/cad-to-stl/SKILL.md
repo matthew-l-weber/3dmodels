@@ -53,6 +53,7 @@ Keep all key dimensions as named top-level parameters in millimeters (`mm`):
 - **Modifying Existing STLs**:
   - In OpenSCAD: `import("../../Existing.stl", convexity=10);` combined with `difference()` / `union()`.
   - First validate the input STL with `make verify STL=...` so non-manifold inputs are repaired before boolean operations.
+  - Copy the untouched original to `models/<part-name>/reference/original-<part-name>.stl` and cite it in the model `README.md` (both full rebuilds and `import()` wraps).
 
 ---
 

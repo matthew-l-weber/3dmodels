@@ -27,6 +27,7 @@
 - **Preserve legacy root files**: Do not move or overwrite existing `.scad`, `.stl`, `.3mf`, or `.gcode` files at the repository root unless explicitly requested.
 - **New models** belong in `models/<part-name>/` (scaffold with `make new NAME=<part-name> [CAD=openscad|build123d]`):
   - `README.md` — Model overview with markdown links to all files, AI provenance, and resource references
+  - `reference/` — Untouched originals (`original-<part-name>.stl`) when migrating an existing STL
   - `photos/` — Reference pictures (ideally with ruler/calipers in frame)
   - `specs.md` — Measured dimensions, tolerances, material, and print orientation
   - `design.py` or `design.scad` — Parametric CAD source (all key dimensions as top-level variables in mm)

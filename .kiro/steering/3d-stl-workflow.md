@@ -13,3 +13,4 @@ Follow the workspace rules in [AGENTS.md](../../AGENTS.md) and the full workflow
 - Always open and visually inspect `renders/*_compare.png` (or `renders/*_sheet.png` when `--no-compare` is used or no photo exists) against the reference `photos/` and `specs.md` dimensions before finalizing.
 - Design for the **Creality Ender 3 v2** (`220 x 220 x 250 mm`, `0.4 mm` nozzle) unless the user specifies another printer.
 - Always keep a current `README.md` in each `models/<part-name>/`: model overview with markdown links to `specs.md`, CAD source, `photos/`, `renders/`, and `build/` outputs, an **AI provenance** line (assistant/model identity + date), and a **References** list of every product page, datasheet, and local STL/photo used.
+- When migrating an existing `.stl`, keep the untouched original as `models/<part-name>/reference/original-<part-name>.stl` and cite it in the model `README.md`.
