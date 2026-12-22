@@ -25,6 +25,11 @@ make render INPUT=models/my-part/build/my-part.stl
 make test                               # round-trip workflow unit/integration tests
 ```
 
+### Troubleshooting
+If `.scad` models don't load/preview when selected in VS Code:
+1. Make sure VS Code is running inside the devcontainer (**Dev Containers: Reopen in Container**).
+2. Run `xhost +local:` in a host console to allow local X11 connections from the container.
+
 ## Models
 
 Managed models live in `models/<slug>/` with specs, parametric source, README, and validated outputs. Legacy root files stay put until migrated.
