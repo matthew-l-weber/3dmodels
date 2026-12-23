@@ -30,7 +30,7 @@ echo ""
 
 echo "=== Target Printer Profile ==="
 echo "Printer: ${PRINTER_NAME:-Creality Ender 3 v2}"
-echo "Build Volume: ${BUILD_VOLUME_X:-220} x ${BUILD_VOLUME_Y:-220} x ${BUILD_VOLUME_Z:-250} mm"
+echo "Build Volume: ${BUILD_VOLUME_X:-220} x ${BUILD_VOLUME_Y:-220} x ${BUILD_VOLUME_Z:-250} mm (Z safety margin: ${Z_SAFETY_MARGIN_MM:-50} mm -> usable max Z: $(( ${BUILD_VOLUME_Z:-250} - ${Z_SAFETY_MARGIN_MM:-50} )) mm)"
 echo "Nozzle: ${NOZZLE_DIAMETER:-0.4} mm (min wall >= ${MIN_WALL_MM:-1.2} mm)"
 echo ""
 

@@ -81,6 +81,7 @@ class TestWorkflowCore(unittest.TestCase):
         self.assertEqual(profile["max_x"], 220.0)
         self.assertEqual(profile["max_y"], 220.0)
         self.assertEqual(profile["max_z"], 250.0)
+        self.assertEqual(profile["z_safety_margin_mm"], 50.0)
         self.assertEqual(profile["nozzle_mm"], 0.4)
         self.assertEqual(profile["min_wall_mm"], 1.2)
         self.assertEqual(profile["max_overhang_deg"], 45.0)
@@ -432,6 +433,28 @@ class TestContainerRoundTrip(unittest.TestCase):
             )
             self.assertEqual(proc_big.returncode, 1)
             self.assertFalse(json.loads(proc_big.stdout)["printable"])
+
+            # Exceeds 200 mm usable Z limit (250 mm hardware - 50 mm safety margin)
+            tall = trimesh.creation.box(extents=[20.0, 20.0, 210.0])
+            tall_stl = tmp_path / "too_tall.stl"
+            tall.export(tall_stl)
+            proc_tall = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "stl_validate.py"),
+                    str(tall_stl),
+                    "--profile",
+                    str(PRINTER_PROFILE),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_tall.returncode, 1)
+            tall_report = json.loads(proc_tall.stdout)
+            self.assertFalse(tall_report["printable"])
+            self.assertEqual(tall_report["effective_max_z_mm"], 200.0)
 
             # Non-watertight mesh (remove one face)
             box = trimesh.creation.box(extents=[20.0, 20.0, 10.0])

@@ -43,7 +43,7 @@ Run one test:
 - Generated `build/` and `renders/` files are tracked for ready models; do not gitignore or delete them.
 
 ## Printer / design baseline
-- Build volume `220 x 220 x 250 mm`, `0.4 mm` nozzle. Profile: `.devcontainer/config/printer-ender3v2.env`.
+- Build volume `220 x 220 x 250 mm` (`50 mm` Z safety margin → **`200 mm` usable max Z**), `0.4 mm` nozzle. Profile: `.devcontainer/config/printer-ender3v2.env`.
 - Minimum wall `1.2 mm` (3 perimeters; use `1.6 mm` for load-bearing/outdoor parts). Clearances: `+0.30 mm` slip, `+0.15 mm` press, `+0.20 mm` thread/rail. PETG preferred for outdoor/hive parts.
 - Put the largest flat face at `Z = 0.0 mm`; keep unsupported overhangs `<= 45°`; use teardrops/chamfers for horizontal holes.
 - OpenSCAD: `$fn = 64` (`96` for precision curves) and `eps = 0.05` overshoot on every boolean cut to avoid coplanar faces/Z-fighting.

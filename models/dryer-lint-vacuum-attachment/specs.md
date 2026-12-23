@@ -10,7 +10,7 @@
   - `photos/1000038867.webp` — assembled attachment showing wide flat wand side + elbow
   - `photos/img_2225.webp` — assembled attachment showing narrow side profile + hose fit
   - `photos/printables-thumbnail.png` — original Prusa Core One plate orientation extracted from 3MF metadata
-- **Target Printer**: Creality Ender 3 v2 (`220 x 220 x 250 mm`, `0.4 mm` nozzle)
+- **Target Printer**: Creality Ender 3 v2 (`220 x 220 x 250 mm` hardware; **`200 mm` usable max Z** with `50 mm` safety margin, `0.4 mm` nozzle)
 - **Material**: PLA or PETG (original 3MF used PLA, `0.2 mm` layer height, 3 perimeters, `15%` infill, `10 mm` brim)
 
 ## Measured Original Dimensions (mm)
@@ -41,12 +41,14 @@ Measurements taken from `reference/original-wand.stl` (in raw coordinates: `z = 
      - Spigot wall thickness: `1.40 mm` (`>= 1.2 mm` min wall; 3.5 perimeters at `0.4 mm` nozzle) with smooth internal `45°` transition ramp from the full wand bore.
      - Airflow runs **tip -> spigot -> expanding base bore -> elbow -> vacuum**, eliminating any internal lip that could catch lint.
      - Exterior seam is **100% flush** (`36.99 x 15.24 mm`) so nothing snags inside the dryer lint slot.
-3. **45° Angled Wand (`wand_45deg.stl`)**:
+3. **45° Angled Wand — Two-Piece Split (`wand_45deg_base.stl` + `wand_45deg_tip.stl`)**:
+   - **Split plane**: Original midpoint `z_print = 133.35 mm` (`z_raw = 0`) so both pieces fit comfortably under the `200 mm` usable Z limit.
+   - **Male spigot** (`25.0 mm` tall, `1.40 mm` wall, `0.15 mm`/side clearance, `45°` internal ramp) sits on top of `wand_45deg_base.stl` (`158.35 mm` tall) so `wand_45deg_tip.stl` (`124.58 mm` tall) prints flat-end-down with zero supports.
    - Curves **45° toward the wide flat side (`+Y` direction, Y-Z plane)** about **`2.0 in` (`50.8 mm`)** from the nozzle tip.
    - Smooth sweep radius `R_center = 30.0 mm` (`R_inner = 22.38 mm`, `R_outer = 37.62 mm`) so wall curvature is gradual and self-supporting.
-   - Straight stem trimmed slightly (`~13 mm`) so the entire one-piece curved wand fits upright inside the Ender 3 v2 `250 mm` Z limit (`Z_max <= 245 mm`, centerline `~253 mm` / `9.96 in`).
+   - Restores the full original **`266.70 mm` (`10.50 in`)** centerline length (no stem trimming needed once split).
    - Preserves the exact original round socket with 3 friction ribs and smooth round-to-flat transition at `Z = 0`.
-   - Maximum overhang on bend & angled tip is `<= 45°` (prints upright with zero supports).
+   - Maximum overhang on bend & angled tip is `<= 45°` (`0.01%` >45° on `wand_45deg_tip.stl`).
 
 ## Printability & Design Constraints
 - Minimum wall thickness: `>= 1.2 mm` (original wall `2.54 mm`; spigot wall `1.40 mm`).
@@ -56,6 +58,6 @@ Measurements taken from `reference/original-wand.stl` (in raw coordinates: `z = 
 - Slip-fit clearance: `0.30 mm` total (`0.15 mm` per side).
 
 ## Verification Checklist
-- [x] `stl_validate.py` passes on all 4 built STLs (watertight, manifold, fits `220 x 220 x 250 mm`, `Z=0` grounded, 0 warnings)
+- [x] `stl_validate.py` passes on all 5 built STLs (watertight, manifold, fits `220 x 220 x 200 mm` usable Z, `Z=0` grounded, 0 warnings)
 - [x] Multi-angle render sheets & comparison images inspected visually against `photos/`
 - [x] Models directory `models/README.md` updated with new row

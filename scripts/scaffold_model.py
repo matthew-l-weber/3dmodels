@@ -11,7 +11,7 @@ SPECS_TEMPLATE = """# {title} — Engineering Specifications
 
 ## Reference Inputs
 - **Photos**: Place reference images (with ruler/caliper scale) in `photos/`
-- **Target Printer**: Creality Ender 3 v2 (220 x 220 x 250 mm, 0.4 mm nozzle)
+- **Target Printer**: Creality Ender 3 v2 (220 x 220 x 250 mm; 200 mm usable max Z with 50 mm safety margin, 0.4 mm nozzle)
 - **Material**: PETG / PLA (update if TPU)
 
 ## Measured Dimensions (mm)
@@ -28,7 +28,7 @@ SPECS_TEMPLATE = """# {title} — Engineering Specifications
 - Fastener / mating clearances: +0.3 mm slip fit, +0.15 mm press fit
 
 ## Verification Checklist
-- [ ] `stl_validate.py` passes (watertight, manifold, fits 220x220x250 mm, Z=0 grounded)
+- [ ] `stl_validate.py` passes (watertight, manifold, fits 220x220x200 mm usable Z, Z=0 grounded)
 - [ ] Multi-angle render sheet inspected against reference photos
 - [ ] Tolerance test coupon printed (if mating to existing hardware)
 """
@@ -154,6 +154,19 @@ def main() -> int:
         )
 
     print(f"Created model workspace: {part_dir}")
+
+    # Only append a placeholder catalog row when scaffolding into the default models/ folder
+    if args.out_root is None:
+        catalog_path = repo_root / "models" / "README.md"
+        if catalog_path.is_file():
+            catalog_text = catalog_path.read_text(encoding="utf-8")
+            marker = f"./{slug}/README.md"
+            if marker not in catalog_text:
+                row = f"| [{slug}]({marker}) | wip | TBD |\n"
+                if not catalog_text.endswith("\n"):
+                    catalog_text += "\n"
+                catalog_path.write_text(catalog_text + row, encoding="utf-8")
+                print(f"Added placeholder row to {catalog_path}")
     return 0
 
 

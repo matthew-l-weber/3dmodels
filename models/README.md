@@ -20,4 +20,4 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [hex-queen-cell-cage](./hex-queen-cell-cage/README.md) | experimental | 4 x 2 x 2 in hex queen-cell cage + slotted lid (dimensions inferred from product page) |
 | [durchlaufkaefig](./durchlaufkaefig/README.md) | ready | German transit queen cage + lid |
 | [flugloch-regler](./flugloch-regler/README.md) | ready | Entrance slider shim pair (left) |
-| [dryer-lint-vacuum-attachment](./dryer-lint-vacuum-attachment/README.md) | ready | Elbow + extended 2-piece slip-fit wand (`13.48 in`) + 45° wide-side angled wand |
+| [dryer-lint-vacuum-attachment](./dryer-lint-vacuum-attachment/README.md) | ready | Elbow + extended 2-piece slip-fit wand (`13.48 in`) + 2-piece 45° angled wand (`10.5 in`) |

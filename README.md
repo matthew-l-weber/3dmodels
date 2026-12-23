@@ -11,7 +11,7 @@ This repository includes a VS Code Dev Container (`.devcontainer/`) and agent wo
 ### Shared Devcontainer Base
 - Shares the `mcr.microsoft.com/vscode/devcontainers/base:0-ubuntu-22.04` base image (`VARIANT="ubuntu-22.04"`) with `aws-terraform-dev-container`.
 - Pre-installs OpenSCAD, `xvfb` + Mesa headless OpenGL, `admesh`, `uv`, `build123d`, `trimesh`, `manifold3d`, `matplotlib`, and `Pillow`.
-- Targets the **Creality Ender 3 v2** profile (`.devcontainer/config/printer-ender3v2.env`: `220 x 220 x 250 mm`, `0.4 mm` nozzle).
+- Targets the **Creality Ender 3 v2** profile (`.devcontainer/config/printer-ender3v2.env`: `220 x 220 x 250 mm` hardware, `50 mm` Z safety margin → `200 mm` usable max Z, `0.4 mm` nozzle).
 
 ### Quick Start
 Run inside the devcontainer (or prefix with `devcontainer exec --workspace-folder . ` from the host after `devcontainer up --workspace-folder .`):

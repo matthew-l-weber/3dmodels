@@ -7,10 +7,10 @@ watertight, Z=0-grounded STL files into ``build/``:
   1. build/elbow.stl            - Original curved elbow oriented flat at Z=0
   2. build/wand_split_base.stl  - Socket/lower half of extended straight wand
   3. build/wand_split_tip.stl   - Tip/upper half with flush male slip-fit spigot
-  4. build/wand_45deg.stl       - One-piece wand bending 45 deg toward +Y (~2 in from tip)
+  4. build/wand_45deg_base.stl  - Socket/lower half of 45 deg wand (male spigot on top)
+  5. build/wand_45deg_tip.stl   - Upper half curving 45 deg toward +Y (~2 in from tip)
 
-Also exports ``build/wand_split_assembled_preview.stl``? No -- keep ``build/``
-strictly to printable STLs so ``make cad`` validates every file in ``build/``.
+All parts stay under the 200 mm usable Z limit (250 mm hardware - 50 mm margin).
 """
 
 from __future__ import annotations
@@ -55,13 +55,18 @@ OVERLAP_MM = 0.50                    # solid boolean overlap to prevent coplanar
 # (original tip has a 1.35 mm rounded chamfer; 0.0 keeps original rim)
 TIP_BED_TRIM_MM = 0.50
 
-# 45-degree angled wand (curves toward wide +Y side, Y-Z plane)
+# 45-degree angled wand (split at midpoint, curves toward wide +Y side)
+# Restores full original 266.70 mm (10.50 in) centerline length!
 BEND_ANGLE_DEG = 45.0
 BEND_DIST_FROM_TIP_MM = 50.80        # 2.00 in from virtual bend corner to tip
 BEND_CENTER_RADIUS_MM = 30.0         # smooth curve (R_in ~22.4 mm, R_out ~37.6 mm)
-BEND_Z_START_PRINT_MM = 191.0        # keeps Z_max ~244.7 mm (< 250 mm Ender 3 v2)
 BEND_ARC_STEPS = 40
 ANGLED_TIP_CHAMFER_MM = 0.80
+ANGLED_TOTAL_CENTERLINE_MM = 2.0 * ORIG_Z_HALF  # 266.70 mm (10.50 in)
+ANGLED_ARC_LEN_MM = BEND_CENTER_RADIUS_MM * math.radians(BEND_ANGLE_DEG)
+ANGLED_TANGENT_OFF_MM = BEND_CENTER_RADIUS_MM * math.tan(math.radians(BEND_ANGLE_DEG) / 2.0)
+ANGLED_STRAIGHT_TIP_MM = BEND_DIST_FROM_TIP_MM - ANGLED_TANGENT_OFF_MM
+ANGLED_BEND_Z_START_PRINT_MM = ANGLED_TOTAL_CENTERLINE_MM - ANGLED_ARC_LEN_MM - ANGLED_STRAIGHT_TIP_MM
 
 # Original 3MF build transform rotation matrix (row-vector convention) for elbow
 ELBOW_3MF_ROT = np.array(
@@ -284,6 +289,82 @@ def build_elbow() -> trimesh.Trimesh:
     return center_xy_ground_z(manifold_to_trimesh(m))
 
 
+def make_leadin_chamfer_cutter(inner_loop: np.ndarray, z_mouth: float, direction: int = 1) -> manifold3d.Manifold:
+    """Create a solid frustum to chamfer a bore mouth (+1 = top mouth, -1 = bottom mouth)."""
+    inner_wide = offset_ccw_loop(inner_loop, SOCKET_LEADIN_MM)
+    n_p = 180
+    r_inner = resample_closed_loop(inner_loop, n_p)
+    r_wide = resample_closed_loop(inner_wide, n_p)
+    if direction >= 0:
+        z0, z1 = z_mouth - SOCKET_LEADIN_MM, z_mouth + 0.05
+        b_ring = sweep_loop_to_3d(r_inner, np.array([0.0, 0.0, z0]), 0.0)
+        t_ring = sweep_loop_to_3d(r_wide, np.array([0.0, 0.0, z1]), 0.0)
+    else:
+        z0, z1 = z_mouth - 0.05, z_mouth + SOCKET_LEADIN_MM
+        b_ring = sweep_loop_to_3d(r_wide, np.array([0.0, 0.0, z0]), 0.0)
+        t_ring = sweep_loop_to_3d(r_inner, np.array([0.0, 0.0, z1]), 0.0)
+    verts = np.vstack([b_ring, t_ring])
+    faces = []
+    for i in range(n_p):
+        j = (i + 1) % n_p
+        faces.append([i, j, n_p + j])
+        faces.append([i, n_p + j, n_p + i])
+    c_bot = len(verts)
+    c_top = len(verts) + 1
+    verts = np.vstack([verts, [0.0, 0.0, z0], [0.0, 0.0, z1]])
+    for i in range(n_p):
+        j = (i + 1) % n_p
+        faces.append([c_bot, j, i])
+        faces.append([c_top, n_p + i, n_p + j])
+    return trimesh_to_manifold(trimesh.Trimesh(vertices=verts, faces=np.asarray(faces), process=True))
+
+
+def add_male_spigot(
+    body: manifold3d.Manifold,
+    outer_loop: np.ndarray,
+    inner_loop: np.ndarray,
+    z_shoulder: float,
+) -> manifold3d.Manifold:
+    """Attach a flush-interior male slip-fit spigot + 45-deg internal ramp onto ``z_shoulder``."""
+    z_spigot_top = z_shoulder + SPIGOT_LEN_MM
+    spigot_outer = offset_ccw_loop(inner_loop, -SPIGOT_CLEARANCE_PER_SIDE_MM)
+    spigot_inner = offset_ccw_loop(spigot_outer, -SPIGOT_WALL_MM)
+    spigot_nose_outer = offset_ccw_loop(spigot_outer, -SPIGOT_CHAMFER_MM)
+    ramp_h = SPIGOT_CLEARANCE_PER_SIDE_MM + SPIGOT_WALL_MM  # 1.55 mm exact 45-deg overhang
+
+    n_p = 200
+    o_spig_r = resample_closed_loop(spigot_outer, n_p)
+    o_nose_r = resample_closed_loop(spigot_nose_outer, n_p)
+    i_ext_r = resample_closed_loop(inner_loop, n_p)
+    i_spig_r = resample_closed_loop(spigot_inner, n_p)
+
+    # Inset slightly from outer wall so union never creates coplanar outer skins
+    ramp_outer_inset = resample_closed_loop(offset_ccw_loop(outer_loop, -0.4), n_p)
+    ramp_m = loft_hollow_stations(
+        [
+            sweep_loop_to_3d(ramp_outer_inset, np.array([0.0, 0.0, z_shoulder - ramp_h]), 0.0),
+            sweep_loop_to_3d(ramp_outer_inset, np.array([0.0, 0.0, z_shoulder]), 0.0),
+        ],
+        [
+            sweep_loop_to_3d(i_ext_r, np.array([0.0, 0.0, z_shoulder - ramp_h]), 0.0),
+            sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_shoulder]), 0.0),
+        ],
+    )
+    spig_m = loft_hollow_stations(
+        [
+            sweep_loop_to_3d(o_spig_r, np.array([0.0, 0.0, z_shoulder - OVERLAP_MM]), 0.0),
+            sweep_loop_to_3d(o_spig_r, np.array([0.0, 0.0, z_spigot_top - SPIGOT_CHAMFER_MM]), 0.0),
+            sweep_loop_to_3d(o_nose_r, np.array([0.0, 0.0, z_spigot_top]), 0.0),
+        ],
+        [
+            sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_shoulder - OVERLAP_MM]), 0.0),
+            sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_spigot_top - SPIGOT_CHAMFER_MM]), 0.0),
+            sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_spigot_top]), 0.0),
+        ],
+    )
+    return body + ramp_m + spig_m
+
+
 def build_split_base(wand_print: manifold3d.Manifold, outer_mid: np.ndarray, inner_mid: np.ndarray) -> trimesh.Trimesh:
     z_split_print = ORIG_Z_HALF - SPLIT_Z_RAW  # 133.35 mm
     z_top = z_split_print + EXT_BASE_MM        # 171.45 mm
@@ -295,26 +376,7 @@ def build_split_base(wand_print: manifold3d.Manifold, outer_mid: np.ndarray, inn
 
     # Subtle internal lead-in chamfer at top bore mouth so spigot starts cleanly
     if SOCKET_LEADIN_MM > 0:
-        inner_top = offset_ccw_loop(inner_mid, SOCKET_LEADIN_MM)
-        n_p = 180
-        b_ring = sweep_loop_to_3d(resample_closed_loop(inner_mid, n_p), np.array([0.0, 0.0, z_top - SOCKET_LEADIN_MM]), 0.0)
-        t_ring = sweep_loop_to_3d(resample_closed_loop(inner_top, n_p), np.array([0.0, 0.0, z_top + 0.05]), 0.0)
-        # Solid frustum to subtract from the mouth
-        verts = np.vstack([b_ring, t_ring])
-        faces = []
-        for i in range(n_p):
-            j = (i + 1) % n_p
-            faces.append([i, j, n_p + j])
-            faces.append([i, n_p + j, n_p + i])
-        # Cap bottom (normal -Z) and top (normal +Z) via centroid
-        c_bot = len(verts); c_top = len(verts) + 1
-        verts = np.vstack([verts, [0.0, 0.0, z_top - SOCKET_LEADIN_MM], [0.0, 0.0, z_top + 0.05]])
-        for i in range(n_p):
-            j = (i + 1) % n_p
-            faces.append([c_bot, j, i])
-            faces.append([c_top, n_p + i, n_p + j])
-        chamfer_cutter = trimesh_to_manifold(trimesh.Trimesh(vertices=verts, faces=np.asarray(faces), process=True))
-        part = part - chamfer_cutter
+        part = part - make_leadin_chamfer_cutter(inner_mid, z_top, direction=1)
 
     return center_xy_ground_z(manifold_to_trimesh(part))
 
@@ -327,7 +389,6 @@ def build_split_tip(wand_raw: trimesh.Trimesh, outer_mid: np.ndarray, inner_mid:
 
     z_split_tip = ORIG_Z_HALF + SPLIT_Z_RAW  # 133.35 mm
     z_shoulder = z_split_tip + EXT_TIP_MM    # 171.45 mm
-    z_spigot_top = z_shoulder + SPIGOT_LEN_MM
 
     # Optionally trim bottom rounded tip slightly for a wider, flatter bed ring
     tip_orig = clip_half_z(tip_m, TIP_BED_TRIM_MM, z_split_tip)
@@ -335,65 +396,35 @@ def build_split_tip(wand_raw: trimesh.Trimesh, outer_mid: np.ndarray, inner_mid:
     # Straight flat extension matching z_raw = 0 exactly
     tube_cs = cross_section_from_loops(outer_mid, inner_mid)
     ext = tube_cs.extrude(EXT_TIP_MM + OVERLAP_MM).translate([0.0, 0.0, z_split_tip - OVERLAP_MM])
-    part = tip_orig + ext
-
-    # Spigot profile: flush inside base bore with slip clearance
-    spigot_outer = offset_ccw_loop(inner_mid, -SPIGOT_CLEARANCE_PER_SIDE_MM)
-    spigot_inner = offset_ccw_loop(spigot_outer, -SPIGOT_WALL_MM)
-    spigot_nose_outer = offset_ccw_loop(spigot_outer, -SPIGOT_CHAMFER_MM)
-
-    # Compute smooth 45-degree internal transition height
-    ramp_h = SPIGOT_CLEARANCE_PER_SIDE_MM + SPIGOT_WALL_MM  # 1.55 mm exact 45-deg overhang
-
-    # Build spigot + internal ramp + outer nose chamfer as one exact hollow loft
-    n_p = 200
-    o_ext_r = resample_closed_loop(outer_mid, n_p)
-    o_spig_r = resample_closed_loop(spigot_outer, n_p)
-    o_nose_r = resample_closed_loop(spigot_nose_outer, n_p)
-    i_ext_r = resample_closed_loop(inner_mid, n_p)
-    i_spig_r = resample_closed_loop(spigot_inner, n_p)
-
-    # Station 0: overlap inside ext (z_shoulder - ramp_h - OVERLAP_MM)
-    # Station 1: start of internal 45° ramp (z_shoulder - ramp_h)
-    # Station 2: shoulder plane (z_shoulder) -- outer jumps inward to spigot_outer
-    #   (split into two lofts so outer shoulder is a crisp 90-degree flat ledge!)
-    # Loft A: internal ramp ring nested inside extension wall (z_shoulder - ramp_h -> z_shoulder)
-    ramp_outer_r = o_ext_r  # embedded strictly inside extension; union keeps exact outer wall
-    # Actually better: make ramp_outer slightly inset from outer_mid (0.4 mm) so zero coplanar faces!
-    ramp_outer_inset = resample_closed_loop(offset_ccw_loop(outer_mid, -0.4), n_p)
-    ramp_stations_o = [
-        sweep_loop_to_3d(ramp_outer_inset, np.array([0.0, 0.0, z_shoulder - ramp_h]), 0.0),
-        sweep_loop_to_3d(ramp_outer_inset, np.array([0.0, 0.0, z_shoulder]), 0.0),
-    ]
-    ramp_stations_i = [
-        sweep_loop_to_3d(i_ext_r, np.array([0.0, 0.0, z_shoulder - ramp_h]), 0.0),
-        sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_shoulder]), 0.0),
-    ]
-    ramp_m = loft_hollow_stations(ramp_stations_o, ramp_stations_i)
-
-    # Loft B: spigot rising from z_shoulder - OVERLAP_MM to z_spigot_top with nose chamfer
-    spig_stations_o = [
-        sweep_loop_to_3d(o_spig_r, np.array([0.0, 0.0, z_shoulder - OVERLAP_MM]), 0.0),
-        sweep_loop_to_3d(o_spig_r, np.array([0.0, 0.0, z_spigot_top - SPIGOT_CHAMFER_MM]), 0.0),
-        sweep_loop_to_3d(o_nose_r, np.array([0.0, 0.0, z_spigot_top]), 0.0),
-    ]
-    spig_stations_i = [
-        sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_shoulder - OVERLAP_MM]), 0.0),
-        sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_spigot_top - SPIGOT_CHAMFER_MM]), 0.0),
-        sweep_loop_to_3d(i_spig_r, np.array([0.0, 0.0, z_spigot_top]), 0.0),
-    ]
-    spig_m = loft_hollow_stations(spig_stations_o, spig_stations_i)
-
-    part = part + ramp_m + spig_m
+    part = add_male_spigot(tip_orig + ext, outer_mid, inner_mid, z_shoulder)
     return center_xy_ground_z(manifold_to_trimesh(part))
 
 
-def build_wand_45deg(wand_upright: trimesh.Trimesh, wand_print: manifold3d.Manifold) -> trimesh.Trimesh:
-    # Extract exact original cross-section at the bend start plane!
-    outer_cut, inner_cut = extract_hollow_section(wand_upright, BEND_Z_START_PRINT_MM)
+def build_wand_45deg_base(
+    wand_print: manifold3d.Manifold,
+    outer_split: np.ndarray,
+    inner_split: np.ndarray,
+) -> trimesh.Trimesh:
+    z_split_print = ORIG_Z_HALF - SPLIT_Z_RAW  # 133.35 mm
+    base_orig = clip_half_z(wand_print, -1.0, z_split_print)
+    # Male spigot points UP so both 45-deg halves print upright support-free
+    part = add_male_spigot(base_orig, outer_split, inner_split, z_split_print)
+    return center_xy_ground_z(manifold_to_trimesh(part))
 
-    # Keep exact original wand from round socket (Z=0) up to bend start (Z=191.0)
-    stem = clip_half_z(wand_print, -1.0, BEND_Z_START_PRINT_MM)
+
+def build_wand_45deg_tip(
+    wand_upright: trimesh.Trimesh,
+    wand_print: manifold3d.Manifold,
+    inner_split: np.ndarray,
+) -> trimesh.Trimesh:
+    z_split_print = ORIG_Z_HALF - SPLIT_Z_RAW  # 133.35 mm
+    z_bend_start = ANGLED_BEND_Z_START_PRINT_MM
+
+    # Extract exact original cross-section at the bend start plane
+    outer_cut, inner_cut = extract_hollow_section(wand_upright, z_bend_start)
+
+    # Keep exact original wand tapered straight section from split plane to bend start
+    stem = clip_half_z(wand_print, z_split_print, z_bend_start)
 
     n_p = 200
     o_r = resample_closed_loop(outer_cut, n_p)
@@ -401,36 +432,37 @@ def build_wand_45deg(wand_upright: trimesh.Trimesh, wand_print: manifold3d.Manif
     o_tip_chamfer_r = resample_closed_loop(offset_ccw_loop(outer_cut, -ANGLED_TIP_CHAMFER_MM), n_p)
 
     # Straight overlap inside stem so union has zero coplanar seam
-    outer_rings = [sweep_loop_to_3d(o_r, np.array([0.0, 0.0, BEND_Z_START_PRINT_MM - OVERLAP_MM]), 0.0)]
-    inner_rings = [sweep_loop_to_3d(i_r, np.array([0.0, 0.0, BEND_Z_START_PRINT_MM - OVERLAP_MM]), 0.0)]
+    outer_rings = [sweep_loop_to_3d(o_r, np.array([0.0, 0.0, z_bend_start - OVERLAP_MM]), 0.0)]
+    inner_rings = [sweep_loop_to_3d(i_r, np.array([0.0, 0.0, z_bend_start - OVERLAP_MM]), 0.0)]
 
     # Smooth circular arc curving 45 deg toward +Y (wide face)
     theta_max = math.radians(BEND_ANGLE_DEG)
     r_c = BEND_CENTER_RADIUS_MM
     for k in range(BEND_ARC_STEPS + 1):
         th = theta_max * (k / BEND_ARC_STEPS)
-        origin = np.array([0.0, r_c * (1.0 - math.cos(th)), BEND_Z_START_PRINT_MM + r_c * math.sin(th)])
+        origin = np.array([0.0, r_c * (1.0 - math.cos(th)), z_bend_start + r_c * math.sin(th)])
         outer_rings.append(sweep_loop_to_3d(o_r, origin, th))
         inner_rings.append(sweep_loop_to_3d(i_r, origin, th))
 
     # Straight angled nozzle segment so virtual bend-corner to tip == 2.00 in (50.8 mm)
-    tangent_offset = r_c * math.tan(theta_max / 2.0)  # 12.426 mm
-    straight_tip_len = BEND_DIST_FROM_TIP_MM - tangent_offset  # 38.374 mm
-    end_arc = np.array([0.0, r_c * (1.0 - math.cos(theta_max)), BEND_Z_START_PRINT_MM + r_c * math.sin(theta_max)])
+    end_arc = np.array([0.0, r_c * (1.0 - math.cos(theta_max)), z_bend_start + r_c * math.sin(theta_max)])
     tangent = np.array([0.0, math.sin(theta_max), math.cos(theta_max)])
 
-    # Before tip chamfer
-    tip_pre = end_arc + tangent * (straight_tip_len - ANGLED_TIP_CHAMFER_MM)
+    tip_pre = end_arc + tangent * (ANGLED_STRAIGHT_TIP_MM - ANGLED_TIP_CHAMFER_MM)
     outer_rings.append(sweep_loop_to_3d(o_r, tip_pre, theta_max))
     inner_rings.append(sweep_loop_to_3d(i_r, tip_pre, theta_max))
 
-    # Nozzle tip with slight outer edge chamfer matching original feel
-    tip_end = end_arc + tangent * straight_tip_len
+    tip_end = end_arc + tangent * ANGLED_STRAIGHT_TIP_MM
     outer_rings.append(sweep_loop_to_3d(o_tip_chamfer_r, tip_end, theta_max))
     inner_rings.append(sweep_loop_to_3d(i_r, tip_end, theta_max))
 
     bent_m = loft_hollow_stations(outer_rings, inner_rings)
     part = stem + bent_m
+
+    # Subtle internal lead-in chamfer at bottom mouth (z_split_print) for smooth spigot entry
+    if SOCKET_LEADIN_MM > 0:
+        part = part - make_leadin_chamfer_cutter(inner_split, z_split_print, direction=-1)
+
     return center_xy_ground_z(manifold_to_trimesh(part))
 
 
@@ -460,7 +492,8 @@ def main() -> None:
         "elbow.stl": build_elbow(),
         "wand_split_base.stl": build_split_base(wand_print, outer_base, inner_base),
         "wand_split_tip.stl": build_split_tip(wand_raw, outer_tip, inner_tip),
-        "wand_45deg.stl": build_wand_45deg(wand_upright, wand_print),
+        "wand_45deg_base.stl": build_wand_45deg_base(wand_print, outer_base, inner_base),
+        "wand_45deg_tip.stl": build_wand_45deg_tip(wand_upright, wand_print, inner_base),
     }
 
     for name, tm in parts.items():
