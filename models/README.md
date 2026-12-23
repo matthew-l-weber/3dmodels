@@ -21,3 +21,5 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [durchlaufkaefig](./durchlaufkaefig/README.md) | ready | German transit queen cage + lid |
 | [flugloch-regler](./flugloch-regler/README.md) | ready | Entrance slider shim pair (left) |
 | [dryer-lint-vacuum-attachment](./dryer-lint-vacuum-attachment/README.md) | ready | Elbow + extended 2-piece slip-fit wand (`13.48 in`) + 2-piece 45° angled wand (`10.5 in`) |
+| [polar-bear](./polar-bear/README.md) | ready | Original standing polar bear figurine, 155.9 x 77.2 x 100 mm (tree supports) |
+| [polar-bear-bank](./polar-bear-bank/README.md) | research | Hollow coin-bank spin-off of polar-bear (idea only, not modeled) |

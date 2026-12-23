@@ -19,6 +19,7 @@ Turn reference photos, measurements, and functional requirements into watertight
 | :--- | :--- | :--- |
 | New mechanical / functional part | **OpenSCAD** (`design.scad`, default) | Matches the user's hands-on workflow and existing repo `.scad` library; fast parametric CSG -> `.stl` + `.3mf`. |
 | Complex fillets / STEP interchange | **Build123d** (`design.py`) | Exact B-rep kernel (OCCT) when clean 3D fillets/chamfers or `.step` output are needed. |
+| Organic / sculpted figurine | **Python SDF + Marching Tetrahedra** (`design.py`) | Smooth-union implicit primitives + Taubin smoothing give organic clay-like transitions; note mesh-based `design.py` exports `.stl` only (no `.step`). Pair with an original turnaround concept image in `photos/`. |
 | Modify a Tinkercad or existing `.stl` | **OpenSCAD `import()`** (or `trimesh` + `manifold3d`) | Boolean-cut holes, add tabs/brackets, or resize features around a Tinkercad export without touching raw triangles. |
 | Tight mating interface / snap-fit | **Parametric Tolerance Coupon** | Generate a small 10-minute test block varying clearances before printing the full part. |
 
@@ -72,10 +73,12 @@ This executes three gates automatically:
 1. **Compile / Export** (`build/<part-name>.stl`, plus `.step` or `.3mf`).
 2. **Geometric Validation** (`scripts/stl_validate.py`):
    - Confirms `is_watertight == True`, consistent normals, `manifold3d` `NoError`, positive volume.
-   - Checks bounding box fits Ender 3 v2 (`220 x 220 x 250 mm`) and checks `Z = 0` grounding.
-   - Reports disconnected component count (catches accidental floating parts) and `%` overhang > 45 deg.
+   - Checks bounding box fits Ender 3 v2 (`220 x 220 x 200 mm` usable, i.e., `250 mm` hardware Z minus `50 mm` safety margin) and checks `Z = 0` grounding.
+   - Reports disconnected component count (catches accidental floating parts), `%` overhang > 45 deg (with Z range), `Z = 0` bed contact area (`mm^2`), and whether XY center of mass sits inside the bed footprint.
+   - For intentional organic/supported figurines, pass `--supports-expected` to report overhangs as `INFO` rather than warnings.
 3. **Multi-Angle Render & Reference Comparison** (`scripts/render_views.py`):
-   - Produces `renders/<part-name>_{isometric,top,front,right}.png`, a labeled 2x2 contact sheet `renders/<part-name>_sheet.png`, and—whenever `photos/` contains a reference image—a side-by-side `renders/<part-name>_compare.png` pairing the original photo with the 4 rendered views (pass `--no-compare` to opt out).
+   - Produces `renders/<part-name>_{isometric,top,front,right}.png`, a labeled 2x2 contact sheet `renders/<part-name>_sheet.png`, and—whenever `photos/` contains a reference image—a side-by-side `renders/<part-name>_compare.png` pairing the original photo with the rendered views (pass `--no-compare` to opt out).
+   - For figurines or asymmetric parts, pass `--views 6` (adds `back` and `left` in a 3x2 sheet) and `--backend pyrender` for smooth studio-lit shading over organic contours.
 
 ---
 
