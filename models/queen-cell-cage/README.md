@@ -20,5 +20,5 @@
 - Date: 2026-12-09
 
 ## References
-- Original at repo root: `queencellcage_v3.stl` (from `Queen Cell Cage for Honey Bees - 4825072.zip` (zip kept in `reference/`); watertight, 10,312 tris, 4.63 cm^3)
+- Original at repo root: `queencellcage_v3.stl` (from `Queen Cell Cage for Honey Bees - 4825072.zip` (zip kept in `reference/`); watertight, 10,312 tris, 4.63 cm^3) — "Queen Cell Cage for Honey Bees by KendallIckes on Thingiverse: https://www.thingiverse.com/thing:4825072"; License: Creative Commons Attribution (bundle `LICENSE.txt` in the preserved zip)
 - Third-party download: wrapped, not rebuilt

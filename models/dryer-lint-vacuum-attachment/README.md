@@ -45,7 +45,7 @@ All five exports pass `scripts/stl_validate.py` under the **`200 mm` usable Z li
 - Date: 2026-12-21 (updated 2026-12-22 for 2-piece 45° wand & 200 mm usable Z rule)
 
 ## References
-- Source model: https://www.printables.com/model/1576585-dryer-lint-vacuum-attachment
+- Source model: https://www.printables.com/model/1576585-dryer-lint-vacuum-attachment — License: not recorded in repo (no license field in the preserved 3MF metadata; verify on the model page before redistributing)
 - Downloaded source archive: `reference/original-dryer-lint-vacuum-attachment.3mf` (SHA-256 `3f97403249a5ea7da8edfa0d6e64608757847bf46a0b10752b15253df236ff79`)
 - Extracted untouched STLs: `reference/original-wand.stl`, `reference/original-elbow.stl`
 - Reference photos: `photos/1000038867.webp`, `photos/img_2225.webp`, `photos/printables-thumbnail.png`

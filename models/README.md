@@ -23,3 +23,19 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [dryer-lint-vacuum-attachment](./dryer-lint-vacuum-attachment/README.md) | ready | Elbow + extended 2-piece slip-fit wand (`13.48 in`) + 2-piece 45° angled wand (`10.5 in`) |
 | [polar-bear](./polar-bear/README.md) | ready | Original standing polar bear figurine, 155.9 x 77.2 x 100 mm (tree supports) |
 | [polar-bear-bank](./polar-bear-bank/README.md) | research | Hollow coin-bank spin-off of polar-bear (idea only, not modeled) |
+| [fasttrack-tape-cradle](./fasttrack-tape-cradle/README.md) | ready | Rubbermaid FastTrack slatwall drop-in tape roll cradle (60 mm pocket + 12 mm hook test slice) |
+| [fasttrack-scissor-clipper-bar](./fasttrack-scissor-clipper-bar/README.md) | ready | Rubbermaid FastTrack 3-peg scissor & clipper hook bar + 2x side-printed dovetail clips |
+| [fasttrack-hose-nozzle-holder](./fasttrack-hose-nozzle-holder/README.md) | ready | Rubbermaid FastTrack 3/4" GHT hose nozzle U-fork holder + side washer peg + dovetail clip |
+| [fasttrack-smoker-remote-tray](./fasttrack-smoker-remote-tray/README.md) | ready | Rubbermaid FastTrack shallow 6°-tilted smoker remote tray + cable notch + dovetail clip |
+| [fan-foot](./fan-foot/README.md) | ready | Replacement box/floor fan foot (Thingiverse #68384), centered and grounded at Z=0 |
+| [gator-track-hooks](./gator-track-hooks/README.md) | ready | 3-piece Gator track hook set (flat, thick, flat-half), side-oriented for 0% overhangs |
+| [vinyl-siding-hooks](./vinyl-siding-hooks/README.md) | ready | 3-piece vinyl siding clip v1/v2 + hook hanger set |
+| [cable-management-suite](./cable-management-suite/README.md) | ready | 10-piece unified cable management plate (under-desk holders, tie holders, spinny & C-clips + SCADs) |
+| [vacuum-crevice-tip](./vacuum-crevice-tip/README.md) | ready | 250 mm & 207 mm vacuum crevice tip nozzles, split at Z=130 mm for Ender 3 v2 |
+| [escape-cone](./escape-cone/README.md) | ready | 35 x 35 x 33 mm bee escape cone, centered and grounded at Z=0 |
+| [shower-cubicle-hook](./shower-cubicle-hook/README.md) | ready | 6/8/10/12/14/16 mm glass shower cubicle two-sided hook set, side-oriented |
+| [vacuum-hose-adapter](./vacuum-hose-adapter/README.md) | ready | 73 mm & 28 mm vacuum hose adapter couplers |
+| [frame-spacer](./frame-spacer/README.md) | ready | 9-frame beehive spacer front + mirrored back plate (Thingiverse #5329020), flat at Z=0 |
+| [headphone-hook](./headphone-hook/README.md) | ready | U-channel headphone hook (Thingiverse #5224165), import wrap grounded at Z=0 |
+| [weber-contact-spray](./weber-contact-spray/README.md) | experimental | Weber contact/nameplate stencil plate, faithful wrap (source mesh non-manifold; 242 mm wide — use `print_scale=0.9`) |
+| [mini-nuc-excluder](./mini-nuc-excluder/README.md) | ready | 63 x 21 mm mating-nuc queen excluder, merged model with mini (default) + legacy slot-pattern variants |

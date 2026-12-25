@@ -41,6 +41,7 @@ Run one test:
 - `printable: true` from `stl_validate.py` only means no hard errors. Disconnected components, >45° overhang, ungrounded Z, and sub-1.2 mm extents are **warnings**; inspect them. Use `--allow-multi-part` only for intentional multi-part prints.
 - `render_views.py` auto-compares against the first alphabetical image in `photos/`; with multiple variants pass `--compare photos/<file>` explicitly.
 - Generated `build/` and `renders/` files are tracked for ready models; do not gitignore or delete them.
+- Variants/Customizer (per "Running Customizer at Home", FollyMaker 2021): annotate tunable vars in `design.scad` with `/* [Section] */` headers and `// [min:step:max]` ranges so the OpenSCAD GUI Customizer pane shows them cleanly; CLI `-D` overrides remain the canonical container path. GUI Customizer *parameter sets* are saved as companion `.json` files (not inside the `.scad`) — when moving/copying a model, move any `*.json` presets with it, and grep incoming `.scad` for `use<>`/`include<>`/absolute `import()` paths before trusting it (dead-path stubs happen: flugloch-regler, mini-nuc-excluder).
 
 ## Printer / design baseline
 - Build volume `220 x 220 x 250 mm` (`50 mm` Z safety margin → **`200 mm` usable max Z**), `0.4 mm` nozzle. Profile: `.devcontainer/config/printer-ender3v2.env`.

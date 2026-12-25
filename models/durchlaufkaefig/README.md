@@ -19,5 +19,5 @@
 - Date: 2026-12-09
 
 ## References
-- Originals at repo root: `DurchlaufKäfig-v2.stl` (watertight, 9,504 tris, 10.13 cm^3) + `DurchlaufKäfig-V2-Deckel.stl` (watertight, 5,416 tris, 3.16 cm^3), from `Bee queen cage - 3898490.zip` (zip kept in `reference/`)
+- Originals at repo root: `DurchlaufKäfig-v2.stl` (watertight, 9,504 tris, 10.13 cm^3) + `DurchlaufKäfig-V2-Deckel.stl` (watertight, 5,416 tris, 3.16 cm^3), from `Bee queen cage - 3898490.zip` (zip kept in `reference/`) — "Bee queen cage - open for Bees - Bienen Durchlaufkäfig by HKohl on Thingiverse: https://www.thingiverse.com/thing:3898490"; License: Creative Commons Attribution-NonCommercial-ShareAlike (bundle `LICENSE.txt` in the preserved zip)
 - Third-party download: wrapped, not rebuilt
