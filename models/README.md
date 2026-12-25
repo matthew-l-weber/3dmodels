@@ -39,3 +39,4 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [headphone-hook](./headphone-hook/README.md) | ready | U-channel headphone hook (Thingiverse #5224165), import wrap grounded at Z=0 |
 | [weber-contact-spray](./weber-contact-spray/README.md) | experimental | Weber contact/nameplate stencil plate, faithful wrap (source mesh non-manifold; 242 mm wide — use `print_scale=0.9`) |
 | [mini-nuc-excluder](./mini-nuc-excluder/README.md) | ready | 63 x 21 mm mating-nuc queen excluder, merged model with mini (default) + legacy slot-pattern variants |
+| [wall-hooks](./wall-hooks/README.md) | ready | Pair of wall hooks (Thingiverse #34688), seam-stitched to watertight + single-hook variant |
