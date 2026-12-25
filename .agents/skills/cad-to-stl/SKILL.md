@@ -36,7 +36,7 @@ Turn reference photos, measurements, and functional requirements into watertight
    - Watch for **perspective foreshortening**: prefer orthogonal views (top-down, side-on) for estimating unmeasured ratios; always trust explicit caliper measurements over pixel ratios.
    - Ask concise clarifying questions if critical mating dimensions, wall thicknesses, or material (PLA vs. PETG vs. TPU) are missing.
 3. Record all dimensions, clearances, and print constraints in `models/<part-name>/specs.md` before writing CAD code.
-4. Start `models/<part-name>/README.md` (created by the scaffold): one-paragraph overview, markdown links to `specs.md`, the CAD source, `photos/`, and expected `build/` outputs, plus a **References** list of every product page, datasheet, and local STL/photo used for dimensions.
+4. Start `models/<part-name>/README.md` (created by the scaffold): one-paragraph overview, markdown links to `specs.md`, the CAD source, `photos/`, and expected `build/` outputs, plus a **References** list of every product page, datasheet, and local STL/photo used for dimensions (each with author, source URL, and verbatim license).
 
 For FDM clearances, wall rules, overhang tricks, and outdoor/beekeeping material tips, read [fdm-design-rules.md](./references/fdm-design-rules.md).
 
@@ -54,7 +54,7 @@ Keep all key dimensions as named top-level parameters in millimeters (`mm`):
 - **Modifying Existing STLs**:
   - In OpenSCAD: `import("../../Existing.stl", convexity=10);` combined with `difference()` / `union()`.
   - First validate the input STL with `make verify STL=...` so non-manifold inputs are repaired before boolean operations.
-  - Copy the untouched original to `models/<part-name>/reference/original-<part-name>.stl` and cite it in the model `README.md` (both full rebuilds and `import()` wraps).
+  - Copy the untouched original to `models/<part-name>/reference/original-<part-name>.stl`, keep the bundle `README.txt`/`LICENSE.txt` in `reference/`, and cite author, source URL, and verbatim license in the model `README.md` (both full rebuilds and `import()` wraps).
 
 ---
 

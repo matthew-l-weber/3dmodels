@@ -6,6 +6,7 @@ Parametric CAD and 3D-print models for beekeeping/mechanical parts targeting a *
 ## Non-negotiables
 - Never hand-edit or generate raw `.stl` triangle coordinates. Always modify parametric source and re-export.
 - To modify an existing/Tinkercad STL: copy it to `models/<slug>/reference/original-<name>.stl`, then wrap it with OpenSCAD `import(..., convexity=10)` or `trimesh` + `manifold3d`. Do not alter the original.
+- Cite every third-party input (STL/SCAD/SVG/photo/datasheet): author + source URL + verbatim license from the bundle `README.txt`/`LICENSE.txt` — in `models/<slug>/README.md` References (texts kept in `reference/`), or the `old_ref_models/README.md` provenance table (which drops bundle zips/images/texts; re-download the deed if ever needed).
 - Every model under `models/<slug>/` needs `specs.md`, a complete `README.md` (files, verified dims/status, AI provenance, references), `photos/`, `renders/`, and `build/`.
 - For web/product-page-based parts, save downloaded reference images under `photos/` and record the product URL in `specs.md`/`README.md`; do not depend on the live page later.
 - Run validation/rendering inside the devcontainer and **visually inspect** `renders/design_compare.png` (or `design_sheet.png`) against `photos/` and `specs.md` before declaring a model ready.
