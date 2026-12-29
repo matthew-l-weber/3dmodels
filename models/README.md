@@ -41,3 +41,4 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [mini-nuc-excluder](./mini-nuc-excluder/README.md) | ready | 63 x 21 mm mating-nuc queen excluder, merged model with mini (default) + legacy slot-pattern variants |
 | [wall-hooks](./wall-hooks/README.md) | ready | Pair of wall hooks (Thingiverse #34688), seam-stitched to watertight + single-hook variant |
 | [dyson-v10-magnet-bumper](./dyson-v10-magnet-bumper/README.md) | experimental | 2x 110 mm clip-on magnetic bobby-pin trap for Dyson V10 Torque Drive head + 15 mm fit slice (assumed lip dims) |
+| [swarm-frame-holder](./swarm-frame-holder/README.md) | ready | 2-piece Swarm Reacher–style Langstroth frame holder, 3/4"-5 ACME pole socket + M6 clamp + retaining pin + 15 mm thread test ring |
