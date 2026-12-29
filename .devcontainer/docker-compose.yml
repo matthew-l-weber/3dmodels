@@ -1,0 +1,125 @@
+# Sandboxed agent environment for this repo.
+#
+# The agent container has no direct egress: it sits on sandbox_net (internal)
+# and reaches the outside world only through the egress-proxy sidecar, which
+# enforces a host-owned allowlist and appends every decision to a JSONL audit
+# log. The allowlist, secrets, and logs live in ~/agent-stack on the host --
+# outside this repo -- so an agent cannot alter its own policy or tamper with
+# the log. The agent image is this repo's CAD image (Dockerfile), so all
+# `make` targets keep working inside the sandbox.
+#
+# Host setup (once):  bash .devcontainer/host-init.sh
+# Boot:               HOST_UID="$(id -u)" HOST_GID="$(id -g)" devcontainer up --workspace-folder .
+# Run an agent:       devcontainer exec --workspace-folder . opencode   # or: muse, agy
+# Watch egress:       tail -f ~/agent-stack/logs/egress.jsonl
+
+services:
+  egress-proxy:
+    image: python:3.12-slim
+    command: ["python3", "/etc/proxy/proxy.py"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ALLOW_HOSTS: "${AGENT_ALLOW_HOSTS:-github.com,registry.npmjs.org,opencode.ai,googleapis.com,meta.com,meta.ai,antigravity.google,antigravity.google.com}"
+      SECRETS_FILE: "/etc/proxy/secrets.env"
+      LOG_FILE: "/var/log/proxy/egress.jsonl"
+    tmpfs:
+      - /tmp
+    volumes:
+      - "${HOME}/agent-stack/proxy.py:/etc/proxy/proxy.py:ro"
+      - "${HOME}/agent-stack/secrets.env:/etc/proxy/secrets.env:ro"
+      - "${HOME}/agent-stack/logs:/var/log/proxy:rw"
+    networks:
+      - sandbox_net
+      - egress_net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8888), timeout=2).close()"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  test-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: testonly-password
+      POSTGRES_DB: app_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - sandbox_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # jammy IS Ubuntu 22.04 (matches the Dockerfile default).
+        VARIANT: jammy
+        PYTHON_VERSION: "3.11"
+        INSTALL_SLICER: "false"
+        INSTALL_BLENDER: "false"
+    command: ["sleep", "infinity"]
+    working_dir: /work
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      egress-proxy:
+        condition: service_healthy
+      test-db:
+        condition: service_healthy
+    environment:
+      HOME: /home/vscode
+      PATH: /home/vscode/.local/bin:/opt/cad-venv/bin:/usr/local/bin:/usr/bin:/bin
+      DATABASE_URL: postgres://app:testonly-password@test-db:5432/app_test
+      # The install dir is mounted read-only; muse updates itself on the host.
+      MUSE_NO_AUTO_UPDATE: "1"
+    tmpfs:
+      # uid/gid/mode are required: bare tmpfs mounts land owned by the
+      # userns root (mode 750), locking the vscode user out of $HOME.
+      # .local/.config are nested tmpfs (parent first) so Docker doesn't
+      # create them root-owned as mount parents -- tools must be able to
+      # mkdir ~/.local/state, ~/.config/gh, etc. Submounts below land inside.
+      - "/tmp:exec,mode=1777,uid=${HOST_UID:-1000},gid=${HOST_GID:-1000}"
+      - "/home/vscode:exec,mode=755,uid=${HOST_UID:-1000},gid=${HOST_GID:-1000}"
+      - "/home/vscode/.local:exec,mode=755,uid=${HOST_UID:-1000},gid=${HOST_GID:-1000}"
+      - "/home/vscode/.config:exec,mode=755,uid=${HOST_UID:-1000},gid=${HOST_GID:-1000}"
+    volumes:
+      - "..:/work:rw"
+      - "./:/work/.devcontainer:ro"
+      # The /work/.devcontainer :ro overlay MUST live here, directly after
+      # the workspace mount (parent first, child second). devcontainer.json
+      # `mounts` cannot own it: the CLI re-emits that entry as :rw,
+      # silently dropping the readonly flag (verified via docker inspect).
+      - "${HOME}/.local/bin:/home/vscode/.local/bin:ro"
+      # File mount to /usr/local/bin (on PATH): the target's parent MUST be a
+      # writable image dir, not another :ro bind -- runc creates the file
+      # mountpoint inside the parent, which fails (or gets covered) under a
+      # read-only parent (verified both failure modes). No copy to go stale;
+      # host-init warns if the source file is missing.
+      - "${HOME}/.opencode/bin/opencode:/usr/local/bin/opencode:ro"
+      - "${HOME}/.config/opencode:/home/vscode/.config/opencode:rw"
+      - "${HOME}/.local/share/opencode:/home/vscode/.local/share/opencode:rw"
+      - "${HOME}/.config/muse:/home/vscode/.config/muse:rw"
+      - "${HOME}/.local/share/muse:/home/vscode/.local/share/muse:rw"
+      - "${HOME}/.config/antigravity:/home/vscode/.config/antigravity:rw"
+      - "${HOME}/.local/share/antigravity:/home/vscode/.local/share/antigravity:rw"
+      - "${HOME}/.gemini:/home/vscode/.gemini:rw"
+    networks:
+      - sandbox_net
+
+networks:
+  sandbox_net:
+    internal: true
+  egress_net:

@@ -1,4 +1,4 @@
-.PHONY: help new scad cad verify render test
+.PHONY: help new scad cad verify render test sandbox-init
 
 PYTHON ?= $(shell if [ -x /opt/cad-venv/bin/python ]; then echo /opt/cad-venv/bin/python; else echo python3; fi)
 CAD ?= openscad
@@ -11,6 +11,7 @@ help:
 	@echo "  make verify STL=path/to/model.stl                 Run watertight/manifold/Ender3-v2 checks"
 	@echo "  make render INPUT=path/to/model.stl|design.scad   Render 4-angle PNGs and contact sheet"
 	@echo "  make test                                         Run round-trip workflow tests"
+	@echo "  make sandbox-init                                 Host-only: install ~/agent-stack proxy + state dirs (once)"
 
 new:
 	@test -n "$(NAME)" || (echo "Usage: make new NAME=part-name [CAD=build123d|openscad]" && exit 1)
@@ -43,3 +44,6 @@ render:
 
 test:
 	@$(PYTHON) -m unittest discover -s tests -v
+
+sandbox-init:
+	@bash .devcontainer/host-init.sh

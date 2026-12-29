@@ -69,6 +69,16 @@ make scad FILE=models/<part-name>/design.scad
 devcontainer exec --workspace-folder . make scad FILE=models/<part-name>/design.scad
 ```
 
+Sandbox boot/log/whitelist (host, repo root): if the container isn't running,
+`HOST_UID="$(id -u)" HOST_GID="$(id -g)" devcontainer up --workspace-folder .`
+(first ever run: `bash .devcontainer/host-init.sh` first). If a step fails on
+network access, find the block with
+`grep '"decision":"DENY"' ~/agent-stack/logs/egress.jsonl | tail` (or
+`tail -f` the same file to watch live) and allow the host via
+`AGENT_ALLOW_HOSTS="...,new.host" devcontainer up ...` or the `ALLOW_HOSTS`
+default in `.devcontainer/docker-compose.yml`. Full agent runbook:
+`.devcontainer/README.md`.
+
 This executes three gates automatically:
 1. **Compile / Export** (`build/<part-name>.stl`, plus `.step` or `.3mf`).
 2. **Geometric Validation** (`scripts/stl_validate.py`):

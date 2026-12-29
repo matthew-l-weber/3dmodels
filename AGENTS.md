@@ -13,9 +13,11 @@ Parametric CAD and 3D-print models for beekeeping/mechanical parts targeting a *
 - Add/update the model row in `models/README.md` when creating a model; `make new` does not do this.
 
 ## Commands
-From the host (the container may not be running until `devcontainer up`):
+From the host (one-time sandbox setup, then boot; the container may not be running until `devcontainer up`):
 ```bash
-devcontainer up --workspace-folder .
+bash .devcontainer/host-init.sh   # once: installs ~/agent-stack proxy + allowlist + audit log (outside the repo)
+HOST_UID="$(id -u)" HOST_GID="$(id -g)" devcontainer up --workspace-folder .
+tail -f ~/agent-stack/logs/egress.jsonl   # watch proxied ALLOW/DENY live
 devcontainer exec --workspace-folder . make help
 devcontainer exec --workspace-folder . make new NAME=my-part [CAD=build123d]
 devcontainer exec --workspace-folder . make scad FILE=models/my-part/design.scad
@@ -25,6 +27,8 @@ devcontainer exec --workspace-folder . make render INPUT=models/my-part/design.s
 devcontainer exec --workspace-folder . make test
 ```
 Inside the container, drop the `devcontainer exec ...` prefix. There is no `requirements.txt`/`pyproject`; Python CAD deps live in `/opt/cad-venv` and are installed by the devcontainer.
+
+Sandbox ops (host): `grep '"decision":"DENY"' ~/agent-stack/logs/egress.jsonl | tail` shows what the proxy just blocked. To allow a host, re-boot with `AGENT_ALLOW_HOSTS="github.com,...,new.host" HOST_UID="$(id -u)" HOST_GID="$(id -g)" devcontainer up --workspace-folder .`, or extend the `ALLOW_HOSTS` default in `.devcontainer/docker-compose.yml` and re-`up` (match is exact-or-subdomain, case-insensitive). Full agent runbook: `.devcontainer/README.md`.
 
 Run one test:
 ```bash

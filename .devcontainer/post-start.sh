@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -e
 
-if [ -f "/home/vscode/.devcontainer/config/printer-ender3v2.env" ]; then
+if [ -f "/opt/cad-devcontainer/config/printer-ender3v2.env" ]; then
     set -a
     # shellcheck disable=SC1091
-    source "/home/vscode/.devcontainer/config/printer-ender3v2.env"
+    source "/opt/cad-devcontainer/config/printer-ender3v2.env"
     set +a
 fi
 
-chmod +x /home/vscode/.devcontainer/scripts/*.sh 2>/dev/null || true
+chmod +x /opt/cad-devcontainer/scripts/*.sh 2>/dev/null || true
 
 printf "\e[0;32m3D STL & Parametric CAD Environment: %s\e[0m\n\n" "$(basename "$PWD")"
 

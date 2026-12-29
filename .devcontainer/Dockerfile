@@ -20,11 +20,12 @@ RUN /tmp/library-scripts/cad-tools.sh \
     "${INSTALL_SLICER}" \
     "${INSTALL_BLENDER}"
 
-# Copy scripts and configuration
-COPY scripts /home/vscode/.devcontainer/scripts
-COPY config /home/vscode/.devcontainer/config
-RUN chmod +x /home/vscode/.devcontainer/scripts/*.sh 2>/dev/null || true \
-    && chown -R vscode:vscode /home/vscode/.devcontainer
+# Copy scripts and configuration. Lives under /opt (not $HOME) because the
+# sandboxed agent mounts a tmpfs over /home/vscode, which would hide them.
+COPY scripts /opt/cad-devcontainer/scripts
+COPY config /opt/cad-devcontainer/config
+RUN chmod +x /opt/cad-devcontainer/scripts/*.sh 2>/dev/null || true \
+    && chown -R vscode:vscode /opt/cad-devcontainer
 
 # Set up SSH and cache directories
 RUN mkdir -p /home/vscode/.ssh /home/vscode/.cache/uv \
@@ -43,7 +44,7 @@ RUN chmod +x /usr/local/bin/post-start
 # Put CAD virtualenv on PATH and configure headless OpenGL for offscreen rendering
 ENV PATH="/opt/cad-venv/bin:${PATH}"
 ENV PYOPENGL_PLATFORM="osmesa"
-ENV PRINTER_PROFILE="/home/vscode/.devcontainer/config/printer-ender3v2.env"
+ENV PRINTER_PROFILE="/opt/cad-devcontainer/config/printer-ender3v2.env"
 
 # Switch back to vscode user
 USER vscode

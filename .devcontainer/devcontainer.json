@@ -1,16 +1,14 @@
 {
-  "name": "3D STL & Parametric CAD Environment",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "args": {
-      "VARIANT": "ubuntu-22.04",
-      "PYTHON_VERSION": "3.11",
-      "INSTALL_SLICER": "false",
-      "INSTALL_BLENDER": "false"
-    }
-  },
-  "postStartCommand": "post-start",
+  "name": "sandboxed-agent",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "agent",
+  "workspaceFolder": "/work",
   "remoteUser": "vscode",
+  "overrideCommand": false,
+  "shutdownAction": "stopCompose",
+  // Fail-closed preflight on every start: no host SSH keys, and unapproved
+  // egress must die (000 = no route, 403 = proxy denial), never succeed.
+  "postStartCommand": "post-start && test ! -e /home/vscode/.ssh && code=$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' https://example.com 2>/dev/null || true) && test \"$code\" = '000' -o \"$code\" = '403'",
 
   "customizations": {
     "vscode": {
@@ -70,11 +68,10 @@
     }
   },
 
-  "mounts": [
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached",
-    "source=cad-uv-cache,target=/home/vscode/.cache/uv,type=volume",
-    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
-  ],
+  // No `mounts` entry for /work/.devcontainer on purpose: the CLI re-emits
+  // it as :rw, dropping the readonly flag. The :ro overlay lives in
+  // docker-compose.yml instead, directly after the workspace mount.
+  // No .ssh mount on purpose.
 
   "forwardPorts": [],
 
@@ -87,10 +84,15 @@
   },
 
   "containerEnv": {
+    "HTTP_PROXY": "http://egress-proxy:8888",
+    "HTTPS_PROXY": "http://egress-proxy:8888",
+    "http_proxy": "http://egress-proxy:8888",
+    "https_proxy": "http://egress-proxy:8888",
+    "NO_PROXY": "localhost,127.0.0.1,test-db",
+    "no_proxy": "localhost,127.0.0.1,test-db",
     "PYOPENGL_PLATFORM": "osmesa",
-    "PRINTER_PROFILE": "/home/vscode/.devcontainer/config/printer-ender3v2.env",
-    "DISPLAY": "${localEnv:DISPLAY::0}",
-    "QT_X11_NO_MITSHM": "1",
+    "PRINTER_PROFILE": "/opt/cad-devcontainer/config/printer-ender3v2.env",
+    "PYTHONPYCACHEPREFIX": "/tmp/pycache",
     "LIBGL_ALWAYS_SOFTWARE": "1"
   }
 }

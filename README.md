@@ -26,9 +26,7 @@ make test                               # round-trip workflow unit/integration t
 ```
 
 ### Troubleshooting
-If `.scad` models don't load/preview when selected in VS Code:
-1. Make sure VS Code is running inside the devcontainer (**Dev Containers: Reopen in Container**).
-2. Run `xhost +local:` in a host console to allow local X11 connections from the container.
+If `.scad` models don't load/preview when selected in VS Code, make sure VS Code is running inside the devcontainer (**Dev Containers: Reopen in Container**).
 
 ## Models
 
