@@ -1,0 +1,131 @@
+{
+  "title": "Dryer Lint Vacuum Attachment — General Dimensions",
+  "subtitle": "Measured from build/*.stl · mm with inches in parentheses · printed orientation upright at Z = 0",
+  "height_in": 11.8,
+  "grid": [2, 2],
+  "panels": [
+    {
+      "title": "A · Assembled straight wand (wide-face elevation, X–Z)",
+      "subtitle": "elbow + straight base + straight tip",
+      "cell": [0, 0, 2, 1],
+      "projection": "XZ",
+      "parts": [
+        {"file": "build/elbow.stl"},
+        {"file": "build/wand_split_base.stl", "rotY": -45, "translate": [-17.005, 0, 88.575]},
+        {"file": "build/wand_split_tip.stl", "rotY": 135, "translate": [-259.12, 0, 330.69]}
+      ],
+      "xlim": [-325, 90],
+      "ylim": [-55, 405],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [-17.0, 88.57],
+          "p2": [-258.77, 330.34],
+          "offset": -55,
+          "label": "341.9 mm (13.46 in) assembled wand",
+          "rotation": -45
+        },
+        {
+          "type": "linear",
+          "p1": [-35.9, 0.0],
+          "p2": [-35.9, 107.57],
+          "offset": 18,
+          "label": "107.6 mm (4.24 in) elbow",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [-272.24, 316.87],
+          "p2": [-245.30, 343.81],
+          "offset": 16,
+          "label": "38.10 mm (1.50 in) tip",
+          "rotation": 45
+        }
+      ],
+      "notes": [
+        {"box": [-315, 22], "text": "Flat wand section: 36.99 × 15.24 mm (1.46 × 0.600 in)\nWall 2.54 mm · round socket Ø37.19 mm (1.46 in)", "fontsize": 8.4},
+        {"box": [-315, -22], "text": "Flush slip-fit split joint: 0.30 mm clearance, 25 mm spigot\nNominal 342.4 mm (13.48 in) before 0.50 mm nozzle bed trim", "fontsize": 8.4}
+      ]
+    },
+    {
+      "title": "B · 45° angled wand (Y–Z bend profile)",
+      "subtitle": "elbow + 45° base + 45° tip",
+      "cell": [0, 1, 1, 1],
+      "projection": "YZ",
+      "parts": [
+        {"file": "build/elbow.stl"},
+        {"file": "build/wand_45deg_base.stl", "rotY": -45, "translate": [-17.005, 0, 88.575]},
+        {"file": "build/wand_45deg_tip.stl", "rotY": -45, "translate": [-111.30, 16.56, 182.86]}
+      ],
+      "xlim": [-70, 115],
+      "ylim": [-45, 350],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [24.18, 0.0],
+          "p2": [24.18, 282.88],
+          "offset": -55,
+          "label": "282.9 mm (11.14 in) overall Z",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [0.0, 267.5],
+          "p2": [30.5, 267.5],
+          "offset": 20,
+          "label": "30.5 mm (1.20 in) tip offset"
+        },
+        {
+          "type": "angle",
+          "center": [0, 215],
+          "radius": 40,
+          "theta1": 100,
+          "theta2": 145,
+          "label": "45°"
+        }
+      ],
+      "notes": [
+        {"box": [-70, -36], "text": "Centerline reach: 266.7 mm (10.50 in)\nBend 50.8 mm (2.00 in) from tip · R30 sweep", "fontsize": 8.3}
+      ]
+    },
+    {
+      "title": "C · Flat wand cross-section (X–Y at Z = 100 mm)",
+      "subtitle": "wand_split_base.stl · constant through flat section",
+      "cell": [1, 1, 1, 1],
+      "projection": "XY",
+      "section": {"file": "build/wand_split_base.stl", "z": 100.0},
+      "xlim": [-55, 55],
+      "ylim": [-38, 38],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [-18.495, -7.62],
+          "p2": [18.495, -7.62],
+          "offset": -12,
+          "label": "36.99 mm (1.46 in)"
+        },
+        {
+          "type": "linear",
+          "p1": [-18.495, -7.62],
+          "p2": [-18.495, 7.62],
+          "offset": 14,
+          "label": "15.24 mm (0.600 in)",
+          "rotation": 90
+        }
+      ],
+      "notes": [
+        {"box": [7, 15], "text": "Inner bore: 31.94 × 10.16 mm\nWall: 2.54 mm · corner R ≈ 4.25 mm", "fontsize": 8.3}
+      ]
+    }
+  ],
+  "table": {
+    "headers": ["Printed part (build/*.stl)", "X (mm)", "Y (mm)", "Z (mm)", "Z (in)"],
+    "rows": [
+      ["elbow.stl", "71.80", "37.51", "107.57", "4.24"],
+      ["wand_split_base.stl", "37.19", "37.19", "171.45", "6.75"],
+      ["wand_split_tip.stl", "38.10", "15.24", "195.95", "7.71"],
+      ["wand_45deg_base.stl", "37.19", "37.19", "158.35", "6.23"],
+      ["wand_45deg_tip.stl", "37.64", "48.36", "124.58", "4.90"]
+    ]
+  }
+}

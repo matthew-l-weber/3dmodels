@@ -1,0 +1,95 @@
+{
+  "title": "Vinyl Siding Hooks — General Dimensions",
+  "subtitle": "Measured from build/*.stl · mm with inches in parentheses · full 3-piece plate at Z = 0",
+  "height_in": 11.5,
+  "grid": [2, 1],
+  "panels": [
+    {
+      "title": "A · 3-piece print plate, top view (X–Y)",
+      "subtitle": "design.stl · siding_clip_v1 + siding_clip_v2 + vinyl_siding_hook_hanger",
+      "cell": [0, 0, 1, 1],
+      "projection": "XY",
+      "parts": [{"file": "build/design.stl"}],
+      "xlim": [-32, 90],
+      "ylim": [-14, 44],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [0.0, 0.0],
+          "p2": [67.56, 0.0],
+          "offset": -9,
+          "label": "67.56 mm (2.66 in) overall X"
+        },
+        {
+          "type": "linear",
+          "p1": [0.0, 0.0],
+          "p2": [0.0, 28.0],
+          "offset": 15,
+          "label": "28.00 mm (1.10 in) overall Y",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [0.0, 28.0],
+          "p2": [11.78, 28.0],
+          "offset": 5,
+          "label": "11.78 mm (0.46 in) clip"
+        },
+        {
+          "type": "linear",
+          "p1": [43.56, 14.0],
+          "p2": [67.56, 14.0],
+          "offset": 6,
+          "label": "24.00 mm (0.94 in) hanger"
+        },
+        {
+          "type": "linear",
+          "p1": [67.56, 0.0],
+          "p2": [67.56, 14.0],
+          "offset": -8,
+          "label": "14.00 mm (0.55 in) hanger Y",
+          "rotation": 90
+        }
+      ],
+      "notes": [
+        {"box": [22, 34], "text": "10.00 mm (0.39 in) gap between pieces", "fontsize": 8.4}
+      ]
+    },
+    {
+      "title": "B · 3-piece print plate, front elevation (X–Z)",
+      "subtitle": "Clips 15.00 mm tall · hook hanger 8.00 mm tall · all grounded at Z = 0",
+      "cell": [1, 0, 1, 1],
+      "projection": "XZ",
+      "parts": [{"file": "build/design.stl"}],
+      "xlim": [-14, 90],
+      "ylim": [-12, 32],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [0.0, 0.0],
+          "p2": [0.0, 15.0],
+          "offset": 9,
+          "label": "15.00 mm (0.59 in) clip Z",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [67.56, 0.0],
+          "p2": [67.56, 8.0],
+          "offset": -14,
+          "label": "8.00 mm (0.31 in) hanger Z",
+          "rotation": 90
+        }
+      ]
+    }
+  ],
+  "table": {
+    "headers": ["Printed part (build/*.stl)", "X (mm)", "Y (mm)", "Z (mm)", "Z (in)"],
+    "rows": [
+      ["design.stl (3-piece plate)", "67.56", "28.00", "15.00", "0.59"],
+      ["siding_clip_v1.stl", "11.78", "28.00", "15.00", "0.59"],
+      ["siding_clip_v2.stl", "11.78", "28.00", "15.00", "0.59"],
+      ["vinyl_siding_hook_hanger.stl", "24.00", "14.00", "8.00", "0.31"]
+    ]
+  }
+}

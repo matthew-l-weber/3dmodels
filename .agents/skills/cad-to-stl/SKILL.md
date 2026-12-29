@@ -79,7 +79,7 @@ network access, find the block with
 default in `.devcontainer/docker-compose.yml`. Full agent runbook:
 `.devcontainer/README.md`.
 
-This executes three gates automatically:
+This executes four gates automatically:
 1. **Compile / Export** (`build/<part-name>.stl`, plus `.step` or `.3mf`).
 2. **Geometric Validation** (`scripts/stl_validate.py`):
    - Confirms `is_watertight == True`, consistent normals, `manifold3d` `NoError`, positive volume.
@@ -89,16 +89,21 @@ This executes three gates automatically:
 3. **Multi-Angle Render & Reference Comparison** (`scripts/render_views.py`):
    - Produces `renders/<part-name>_{isometric,top,front,right}.png`, a labeled 2x2 contact sheet `renders/<part-name>_sheet.png`, and—whenever `photos/` contains a reference image—a side-by-side `renders/<part-name>_compare.png` pairing the original photo with the rendered views (pass `--no-compare` to opt out).
    - For figurines or asymmetric parts, pass `--views 6` (adds `back` and `left` in a 3x2 sheet) and `--backend pyrender` for smooth studio-lit shading over organic contours.
+4. **General-Dimensions Render** (`scripts/render_dimensions.py`, mandatory for every ready model; run automatically by `make cad` / `make scad`, or standalone via `make dimensions MODEL=models/<part-name>`):
+   - Produces **`renders/dimensions.png`**: a single orthographic shaded sheet with overall dimensions in mm (and inches), not a full view gallery.
+   - Default automatic mode reads `build/*.stl` and annotates X/Y/Z bounding extents plus a summary table. For multi-part assemblies, mating interfaces, or key feature callouts, add a curated `dimensions.json` in the model directory (see `models/dryer-lint-vacuum-attachment/dimensions.json`): define `panels` with `parts` (`file`, `translate`, `rotY`/`rotX`/`rotZ`), `section` (z-plane cross-section), `projection` (`XZ`/`YZ`/`XY`), `cell`/`grid`, `dimensions` (`linear`/`angle` with `p1`/`p2`/`offset`/`label`/`rotation`), `notes`, `xlim`/`ylim`, and an optional `table`.
+   - All dimensions must be read from the exported STLs / `specs.md`; never hand-draw numbers.
 
 ---
 
 ## Step 4: Visual Self-Critique (Mandatory)
 
-Use `read_file` to open `models/<part-name>/renders/<part-name>_compare.png` (or `_sheet.png` if `--no-compare` was used, plus individual view PNGs if fine detail needs checking). Verify every item:
-1. **No floating or detached geometry** (`components == 1` unless intentionally multi-part).
+Use `read_file` to open `models/<part-name>/renders/<part-name>_compare.png` (or `_sheet.png` if `--no-compare` was used, plus individual view PNGs if fine detail needs checking) **and `renders/dimensions.png`**. Verify every item:
+1. **No floating or detached geometry** (`components == 1` unless intentionally multi-part); in curated assembly panels, check that mating parts line up cleanly (bboxes are often centered on the whole part, so an off-center interface needs a `translate` in `dimensions.json`).
 2. **Feature alignment**: screw holes, slots, grooves, and tabs align with `specs.md` and reference photos.
 3. **Printability**: flat bed face on `Z = 0`, no thin walls `< 1.2 mm`, no unsupported steep overhangs or bridging traps.
 4. **No boolean artifacts**: clean through-holes with zero thin skins / Z-fighting.
+5. **Dimensions sheet**: overall sizes and feature callouts match `specs.md`; labels do not overlap geometry or clip at panel edges.
 
 If anything looks wrong or ambiguous, edit the parametric script, re-run `make cad` / `make scad`, and visually re-inspect the new sheet until all checks pass.
 
@@ -111,4 +116,4 @@ Once validation and visual review pass, summarize for the user:
 - Verified bounding dimensions (`X x Y x Z mm`) and component/watertight status.
 - Recommended Ender 3 v2 slicer settings (orientation, layer height, wall count, infill, supports yes/no, material).
 - Whether a small tolerance test coupon should be printed first.
-- Finalize `models/<part-name>/README.md`: verified bounding dimensions, output file links, recommended slicer settings, an **AI provenance** line (assistant/model identity + date), and the full **References** list. Never ship a model without a completed README.
+- Finalize `models/<part-name>/README.md`: verified bounding dimensions, a link/embed of `renders/dimensions.png`, output file links, recommended slicer settings, an **AI provenance** line (assistant/model identity + date), and the full **References** list. Never ship a model without a completed README or `renders/dimensions.png`.

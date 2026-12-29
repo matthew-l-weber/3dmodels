@@ -8,7 +8,14 @@
 - [reference/](./reference/) — untouched `original-dryer-lint-vacuum-attachment.3mf`, `original-wand.stl`, and `original-elbow.stl`
 - [photos/](./photos/) — reference photos (`1000038867.webp`, `img_2225.webp`, `printables-thumbnail.png`)
 - [renders/](./renders/) — multi-angle contact sheets and reference comparisons for all five parts
+- [renders/dimensions.png](./renders/dimensions.png) — **general dimensions sheet** (assembled straight + 45° wands, flat cross-section, part extents)
+- [dimensions.json](./dimensions.json) — curated panel/assembly/callout spec for `scripts/render_dimensions.py`
 - [build/](./build/) — print-ready exported `.stl` files
+
+## General Dimensions
+![Dryer Lint Vacuum Attachment general dimensions](./renders/dimensions.png)
+
+Key dimensions (mm / in): assembled straight wand `341.9` / `13.46` (`342.4` / `13.48` nominal before `0.50 mm` bed trim), 45° angled wand centerline reach `266.7` / `10.50`, flat wand section `36.99 × 15.24` / `1.46 × 0.600` (bore `31.94 × 10.16`, wall `2.54`), round socket `Ø37.19` / `1.46`. Regenerate with `/opt/cad-venv/bin/python scripts/render_dimensions.py models/dryer-lint-vacuum-attachment`.
 
 ## Verified Results
 All five exports pass `scripts/stl_validate.py` under the **`200 mm` usable Z limit** (`250 mm` hardware minus `50 mm` safety margin) with **0 errors and 0 warnings** (`printable: true`, watertight, consistent winding, `manifold3d` `No error`, 1 component each, `Z = 0.0 mm` grounded):
@@ -42,7 +49,7 @@ All five exports pass `scripts/stl_validate.py` under the **`200 mm` usable Z li
 
 ## AI Provenance
 - Designed with: Gemini Helium (High)
-- Date: 2026-12-21 (updated 2026-12-22 for 2-piece 45° wand & 200 mm usable Z rule)
+- Date: 2026-12-21 (updated 2026-12-22 for 2-piece 45° wand & 200 mm usable Z rule; 2026-12-29 added dimensioned render sheet)
 
 ## References
 - Source model: https://www.printables.com/model/1576585-dryer-lint-vacuum-attachment — License: not recorded in repo (no license field in the preserved 3MF metadata; verify on the model page before redistributing)
