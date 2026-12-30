@@ -23,7 +23,7 @@ Managed, validated, print-ready models. Each folder holds specs, parametric sour
 | [dryer-lint-vacuum-attachment](./dryer-lint-vacuum-attachment/README.md) | ready | Elbow + extended 2-piece slip-fit wand (`13.48 in`) + 2-piece 45° angled wand (`10.5 in`) |
 | [polar-bear](./polar-bear/README.md) | ready | Original standing polar bear figurine, 155.9 x 77.2 x 100 mm (tree supports) |
 | [polar-bear-bank](./polar-bear-bank/README.md) | research | Hollow coin-bank spin-off of polar-bear (idea only, not modeled) |
-| [fasttrack-tape-cradle](./fasttrack-tape-cradle/README.md) | ready | Rubbermaid FastTrack slatwall drop-in tape roll cradle (60 mm pocket + 12 mm hook test slice) |
+| [fasttrack-tape-cradle](./fasttrack-tape-cradle/README.md) | ready | Rubbermaid FastTrack slatwall drop-in tape roll cradle (120 mm pocket + mirrored push-together half + 12 mm hook test slice) |
 | [fasttrack-scissor-clipper-bar](./fasttrack-scissor-clipper-bar/README.md) | ready | Rubbermaid FastTrack 3-peg scissor & clipper hook bar + 2x side-printed dovetail clips |
 | [fasttrack-hose-nozzle-holder](./fasttrack-hose-nozzle-holder/README.md) | ready | Rubbermaid FastTrack 3/4" GHT hose nozzle U-fork holder + side washer peg + dovetail clip |
 | [fasttrack-smoker-remote-tray](./fasttrack-smoker-remote-tray/README.md) | ready | Rubbermaid FastTrack shallow 6°-tilted smoker remote tray + cable notch + dovetail clip |

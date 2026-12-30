@@ -1,0 +1,96 @@
+{
+  "title": "FastTrack Tape Cradle — General Dimensions",
+  "subtitle": "Measured from build/*.stl · mm with inches in parentheses · halves print cheek-down at Z = 0",
+  "grid": [1, 2],
+  "panels": [
+    {
+      "title": "A · Push-together pair (X–Z, joint at Z = 120)",
+      "cell": [0, 0, 1, 1],
+      "projection": "XZ",
+      "parts": [
+        {"file": "build/design.stl"},
+        {"file": "build/design_mirrored.stl", "rotY": 180, "translate": [101.989, 0, 240]}
+      ],
+      "xlim": [-52, 152],
+      "ylim": [-30, 278],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [-10.5, 0.0],
+          "p2": [112.489, 0.0],
+          "offset": -16,
+          "label": "122.99 mm (4.84 in)"
+        },
+        {
+          "type": "linear",
+          "p1": [-10.5, 0.0],
+          "p2": [-10.5, 240.0],
+          "offset": 22,
+          "label": "240.00 mm (9.45 in) pair width",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [-10.5, 0.0],
+          "p2": [-10.5, 120.0],
+          "offset": -14,
+          "label": "120.00 mm (4.72 in) per half",
+          "rotation": 90,
+          "fontsize": 8.2
+        }
+      ],
+      "notes": [
+        {"box": [18, 250], "text": "Outer ends enclosed by 2.4 mm cheeks\n2 mm retention rib each side of the Z = 120 joint", "fontsize": 8.2}
+      ]
+    },
+    {
+      "title": "B · Single half, side profile (X–Y as printed)",
+      "subtitle": "design.stl · mirrored half prints identically, hook facing +X",
+      "cell": [0, 1, 1, 1],
+      "projection": "XY",
+      "parts": [
+        {"file": "build/design.stl"}
+      ],
+      "xlim": [-52, 152],
+      "ylim": [-28, 140],
+      "dimensions": [
+        {
+          "type": "linear",
+          "p1": [-10.5, 0.0],
+          "p2": [112.489, 0.0],
+          "offset": -16,
+          "label": "122.99 mm (4.84 in)"
+        },
+        {
+          "type": "linear",
+          "p1": [-10.5, 0.0],
+          "p2": [-10.5, 109.5],
+          "offset": 20,
+          "label": "109.50 mm (4.31 in)",
+          "rotation": 90
+        },
+        {
+          "type": "linear",
+          "p1": [108.5, 4.5],
+          "p2": [108.5, 26.5],
+          "offset": -11,
+          "label": "22.0 mm lip",
+          "rotation": 90,
+          "fontsize": 8.2
+        }
+      ],
+      "notes": [
+        {"box": [28, 100], "text": "Pocket Ø116 mm · wall 4.5 mm\nCheek 2.4 mm · top lip 2.0 mm @ 45°", "fontsize": 8.2}
+      ]
+    }
+  ],
+  "table": {
+    "headers": ["Printed part (build/*.stl)", "X (mm)", "Y (mm)", "Z (mm)", "Z (in)"],
+    "rows": [
+      ["design.stl", "122.99", "109.50", "120.00", "4.72"],
+      ["design_mirrored.stl", "122.99", "109.50", "120.00", "4.72"],
+      ["design_test_slice.stl", "122.99", "109.50", "12.00", "0.47"],
+      ["pair assembled (both halves)", "122.99", "109.50", "240.00", "9.45"]
+    ]
+  }
+}
